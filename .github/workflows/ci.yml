@@ -1,0 +1,20 @@
+name: ci
+"on": [push, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: selftest + live demo assertions
+        run: |
+          python3 address-verdict.py --selftest | tee /tmp/t.txt
+          grep -q "selftest OK" /tmp/t.txt
+          python3 live_target_forge.py "ci-check-2026" | tee /tmp/f.txt
+          grep -q "recovered byte-exact" /tmp/f.txt
+      - name: artifacts non-empty
+        run: |
+          test -s address-verdict.py
+          test -s live_target_forge.py
+          test -s ripemd.py
